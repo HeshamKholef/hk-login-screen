@@ -77,3 +77,8 @@ MIT — Hesham Kholef / HK Media. See [LICENSE](LICENSE).
 ## Branding
 
 The HeshamKholef logo in the app footer (assets/logo.png.b64) is HK Media branding, included by the author. Forks should replace it with their own.
+
+---
+
+<p align="center">Made with ❤️ by HotShells WSP · Website: <a href="https://www.hotshells.net">https://www.hotshells.net</a>a></p>p>
+
