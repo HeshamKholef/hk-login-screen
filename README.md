@@ -2,7 +2,7 @@
 
 A small, clean app to change your **Ubuntu (GDM) login screen background photo** — pick a photo, tweak it, one click, done.
 
-> Screenshot: `docs/screenshot.png.b64` (base64-encoded PNG — decode with `base64 -d docs/screenshot.png.b64 > screenshot.png`)
+![HK Login Screen](docs/screenshot.png)
 
 ## Features
 
