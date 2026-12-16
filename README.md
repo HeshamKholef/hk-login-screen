@@ -80,5 +80,6 @@ The HeshamKholef logo in the app footer (assets/logo.png.b64) is HK Media brandi
 
 ---
 
-<p align="center">Made with ❤️ by HotShells WSP · Website: <a href="https://www.hotshells.net">https://www.hotshells.net</a>a></p>p>
 
+
+<p align="center">Made with ❤️ by HotShells WSP · Website: <a href="https://www.hotshells.net">https://www.hotshells.net</a></p>
