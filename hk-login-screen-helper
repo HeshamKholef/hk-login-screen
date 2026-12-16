@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""HK Login Screen privileged helper. Root-owned, narrow sudoers entry.
+Only three fixed actions, no user-supplied paths:
+  apply          copy fixed staged image to GDM background + set URI
+  restore-merlin point GDM back to pre-app sleeping-Merlin background
+  restore-ubuntu remove custom URI (Ubuntu default login screen)
+"""
+import os, re, shutil, sys, tempfile
+
+GREETER = "/etc/gdm3/greeter.dconf-defaults"
+import pwd
+_user = os.environ.get("SUDO_USER") or os.environ.get("PKEXEC_UID") and pwd.getpwuid(int(os.environ["PKEXEC_UID"])).pw_name
+_home = pwd.getpwnam(_user).pw_dir if _user else "/nonexistent"
+STAGED = os.path.join(_home, ".cache/hk-login-screen/staged.jpg")
+TARGET = "/usr/share/backgrounds/hk-login-screen.jpg"
+_orig_file = "/etc/hk-login-screen/original-uri"
+MERLIN_URI = open(_orig_file).read().strip() if os.path.exists(_orig_file) else "file:///usr/share/backgrounds/login-bg.jpg"
+BACKUP = "/etc/gdm3/greeter.dconf-defaults.hk-backup"
+
+def set_uri(uri):
+    with open(GREETER) as f:
+        text = f.read()
+    if not os.path.exists(BACKUP):
+        shutil.copy2(GREETER, BACKUP)
+    if uri is None:
+        text = re.sub(r"^background-picture-uri=.*\n?", "", text, flags=re.M)
+    elif re.search(r"^background-picture-uri=", text, flags=re.M):
+        text = re.sub(r"^background-picture-uri=.*$",
+                      f"background-picture-uri='{uri}'", text, flags=re.M)
+    else:
+        if "[com/ubuntu/login-screen]" not in text:
+            text += "\n[com/ubuntu/login-screen]\n"
+        text = text.replace("[com/ubuntu/login-screen]",
+                            f"[com/ubuntu/login-screen]\nbackground-picture-uri='{uri}'", 1)
+    fd, tmp = tempfile.mkstemp(dir="/etc/gdm3", prefix=".greeter.")
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, GREETER)
+
+def main():
+    if os.geteuid() != 0:
+        print("must run as root (via sudo)", file=sys.stderr); return 1
+    action = sys.argv[1] if len(sys.argv) == 2 else ""
+    if action == "apply":
+        if not os.path.isfile(STAGED) or os.path.getsize(STAGED) < 10000:
+            print("staged image missing/too small", file=sys.stderr); return 1
+        with open(STAGED, "rb") as f:
+            if f.read(3) != b"\xff\xd8\xff":
+                print("staged image is not JPEG", file=sys.stderr); return 1
+        shutil.copyfile(STAGED, TARGET + ".tmp")
+        os.chmod(TARGET + ".tmp", 0o644)
+        os.replace(TARGET + ".tmp", TARGET)
+        set_uri("file://" + TARGET)
+        print("applied", TARGET); return 0
+    if action == "restore-merlin":
+        if not os.path.isfile(MERLIN_URI.removeprefix("file://")):
+            print("merlin background missing", file=sys.stderr); return 1
+        set_uri(MERLIN_URI); print("restored sleeping Merlin"); return 0
+    if action == "restore-ubuntu":
+        set_uri(None); print("restored Ubuntu default"); return 0
+    print("usage: apply|restore-merlin|restore-ubuntu", file=sys.stderr); return 2
+
+if __name__ == "__main__":
+    sys.exit(main())
