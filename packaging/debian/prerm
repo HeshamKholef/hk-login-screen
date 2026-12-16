@@ -1,0 +1,9 @@
+#!/bin/sh
+# On real removal (not upgrade), restore the previous login background.
+set -e
+case "$1" in
+  remove)
+    /usr/bin/hk-login-screen-helper restore-merlin 2>/dev/null || true
+    ;;
+esac
+exit 0

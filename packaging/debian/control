@@ -1,0 +1,18 @@
+Package: hk-login-screen
+Version: 1.1.1
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: Hesham Kholef <heshamkholef@gmail.com>
+Depends: python3, python3-gi, python3-pil, gir1.2-gtk-4.0, gir1.2-adw-1, sudo
+Homepage: https://github.com/HeshamKholef/hk-login-screen
+Description: Change the Ubuntu GDM login screen background
+ HK Login Screen is a small GTK4/Adwaita app to change the Ubuntu
+ login screen background photo, with a live login-screen preview and
+ Fill/Fit/Center layout, darken, blur, zoom and position options.
+ .
+ Apply works in one click through a root-owned helper that accepts
+ only three fixed actions (apply, restore previous, restore Ubuntu
+ default) via a narrow passwordless sudoers rule written by the
+ package postinst for the installing user (or the sudo group).
+ Restore the previous background or the Ubuntu default at any time.

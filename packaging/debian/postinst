@@ -1,0 +1,53 @@
+#!/bin/sh
+# HK Login Screen postinst: GDM backup bookkeeping + narrow sudoers rule.
+set -e
+
+case "$1" in
+  configure)
+    # Remember the pre-app login background so "Restore previous" works.
+    install -d /etc/hk-login-screen
+    GREETER=/etc/gdm3/greeter.dconf-defaults
+    if [ -f "$GREETER" ]; then
+      if [ ! -f /etc/hk-login-screen/original-uri ]; then
+        URI=$(sed -n "s/^background-picture-uri='\([^']*\)'.*/\1/p" "$GREETER" | head -n1)
+        # Never record our own applied image as the "original".
+        case "$URI" in
+          ""|*hk-login-screen.jpg) ;;
+          *) echo "$URI" > /etc/hk-login-screen/original-uri ;;
+        esac
+      fi
+      [ -f "$GREETER.hk-backup" ] || cp -a "$GREETER" "$GREETER.hk-backup"
+    fi
+
+    # Narrow passwordless sudo: exact helper commands only, nothing else.
+    # Target the user who ran sudo/apt when known; otherwise the sudo
+    # group (its members already hold full sudo rights with a password,
+    # so this grants no new privilege class, only passwordless access
+    # to three fixed, argument-checked helper actions).
+    TARGET="${SUDO_USER:-}"
+    case "$TARGET" in
+      ""|root) SUBJECT="%sudo" ;;
+      *)       SUBJECT="$TARGET" ;;
+    esac
+    HELPER=/usr/bin/hk-login-screen-helper
+    TMP=$(mktemp)
+    cat > "$TMP" <<EOF
+$SUBJECT ALL=(root) NOPASSWD: $HELPER apply, $HELPER restore-merlin, $HELPER restore-ubuntu
+EOF
+    chmod 440 "$TMP"
+    if visudo -cf "$TMP" >/dev/null 2>&1; then
+      install -m 440 -o root -g root "$TMP" /etc/sudoers.d/hk-login-screen
+    else
+      echo "hk-login-screen: sudoers validation failed, rule not installed" >&2
+    fi
+    rm -f "$TMP"
+
+    # Migration: remove legacy install.sh copies so only the packaged
+    # /usr/bin version remains (state + login background untouched).
+    rm -f /usr/local/bin/hk-login-screen /usr/local/bin/hk-login-screen-helper
+
+    gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+    ;;
+esac
+
+exit 0

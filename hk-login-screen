@@ -15,7 +15,7 @@ CONFIG_DIR = Path.home() / ".config/hk-login-screen"
 CACHE_DIR = Path.home() / ".cache/hk-login-screen"
 STATE_FILE = CONFIG_DIR / "state.json"
 STAGED = CACHE_DIR / "staged.jpg"
-HELPER = "/usr/local/bin/hk-login-screen-helper"
+HELPER = next((c for c in ("/usr/bin/hk-login-screen-helper", "/usr/local/bin/hk-login-screen-helper") if os.path.exists(c)), "/usr/bin/hk-login-screen-helper")
 SCREEN_W, SCREEN_H = 2560, 1440
 DEFAULTS = {"fit": "fill", "darken": 15, "blur": 0, "zoom": 100,
             "posx": 50, "posy": 50, "recent": [], "favorites": [],

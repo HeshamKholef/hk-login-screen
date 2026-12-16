@@ -2,7 +2,7 @@
 Type=Application
 Name=HK Login Screen
 Comment=Change the Ubuntu login screen background photo
-Exec=/usr/local/bin/hk-login-screen
+Exec=hk-login-screen
 Icon=hk-login-screen
 Terminal=false
 Categories=Settings;DesktopSettings;
